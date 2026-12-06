@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta name="theme-color" content="#312E81">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Hotspot GB Cards Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --primary-deep: #312E81; --primary-bright: #4F46E5; --primary-light: #818CF8;
+      --bg-color: #F1F5F9; --card-bg: #FFFFFF; --text-main: #1E293B; --text-muted: #64748B;
+      --success: #10B981; --danger: #EF4444; --warning: #F59E0B;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg-color);color:var(--text-main);padding:0.8rem;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
+    
+    .header-banner{background:linear-gradient(135deg,var(--primary-deep),var(--primary-bright));color:white;padding:1.5rem 1rem;text-align:center;margin-bottom:1rem;border-radius:20px;position:relative;overflow:hidden;box-shadow:0 10px 30px -5px rgba(49,46,129,0.4);}
+    .header-banner h1{font-size:14pt;font-weight:900;margin:0;color:white;text-shadow:0 2px 5px rgba(0,0,0,0.3); line-height: 1.4;}
+    
+    .nav-tabs{display:flex;gap:0.5rem;overflow-x:auto;padding-bottom:0.5rem;margin-bottom:1rem;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .nav-tabs::-webkit-scrollbar{display:none;}
+    .tab-item{display:flex;flex-direction:column;align-items:center;background:var(--card-bg);border-radius:16px;padding:0.6rem 0.8rem;min-width:70px;box-shadow:0 2px 8px rgba(0,0,0,0.04);cursor:pointer;transition:all 0.3s;border:2px solid transparent;}
+    .tab-item.active{background:linear-gradient(135deg,var(--primary-bright),var(--primary-deep));color:white;border-color:var(--primary-light);transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,70,229,0.3);}
+    .tab-item span{font-size:8pt;font-weight:800;text-align:center;margin-top:0.2rem;line-height:1.1;}
+    .tab-item i{font-size:1.2rem;margin-bottom:0.3rem;color:var(--primary-bright);}
+    .tab-item.active i,.tab-item.active span{color:white;}
+    
+    .card{background:var(--card-bg);border-radius:20px;padding:1rem;box-shadow:0 5px 20px rgba(0,0,0,0.05);margin-bottom:1rem;display:none;animation:fadeIn 0.3s ease-out;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    .card.active{display:block;}
+    .card-title{font-size:10pt;font-weight:800;color:var(--text-main);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.5rem;}
+    .card-title i{color:var(--primary-bright);}
+    
+    .form-group label{font-size:8.5pt;font-weight:700;color:var(--text-muted);display:block;margin-bottom:0.3rem;}
+    input,select{width:100%;padding:0.6rem 0.8rem;border:2px solid #E2E8F0;border-radius:12px;font-family:'Vazirmatn',sans-serif;font-size:9pt;font-weight:600;transition:all 0.2s;background:#F8FAFC;}
+    input:focus,select:focus{outline:none;border-color:var(--primary-bright);background:white;box-shadow:0 0 0 3px rgba(79,70,229,0.1);}
+    
+    .btn{font-size:9pt;font-weight:800;padding:0.7rem 1.2rem;border-radius:12px;border:none;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 10px rgba(0,0,0,0.08);width:100%;}
+    .btn:active{transform:scale(0.98);}
+    .btn-purple{background:linear-gradient(135deg,var(--primary-bright),var(--primary-deep));color:white;}
+    .btn-outline{background:transparent;border:2px dashed var(--primary-bright);color:var(--primary-bright);box-shadow:none;}
+    
+    table{width:100%;border-collapse:separate;border-spacing:0;margin:0.8rem 0;font-size:8pt;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;}
+    th,td{padding:0.5rem;text-align:right;border-bottom:1px solid #F1F5F9;}
+    th{background:#F8FAFC;font-weight:800;color:var(--text-muted);font-size:7.5pt;}
+    
+    .cart-container-wrapper { max-height: 250px; overflow-y: auto; margin-bottom: 0.8rem; padding-right: 2px; }
+    .cart-row{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:0.4rem;align-items:end;margin-bottom:0.5rem;padding:0.5rem;background:#F8FAFC;border-radius:12px;border:1px solid #E2E8F0;}
+    .cart-row select,.cart-row input{padding:0.4rem;font-size:8pt;}
+    .btn-remove-cart{background:#FEE2E2;color:var(--danger);border:none;border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+    
+    .cart-summary{background:linear-gradient(135deg,#EEF2FF,#E0E7FF);border:1px solid var(--primary-light);border-radius:16px;padding:0.8rem;margin:0.8rem 0;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;}
+    .cart-summary .value{font-size:10pt;font-weight:900;color:var(--primary-deep);}
+    
+    .profit-section{background:var(--card-bg);border:1px solid #E2E8F0;border-radius:16px;padding:0.8rem;margin-bottom:1rem;}
+    .val-profit{color:var(--success);font-weight:800;}
+    .val-loss{color:var(--danger);font-weight:800;}
+    
+    #auto-backup-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-150px);background:var(--success);color:white;padding:0.8rem 1.5rem;border-radius:50px;font-size:9pt;font-weight:800;box-shadow:0 10px 20px rgba(16,185,129,0.4);z-index:10000;transition:transform 0.5s;display:flex;align-items:center;gap:0.5rem;}
+    #auto-backup-toast.show{transform:translateX(-50%) translateY(0);}
+    .footer-text{text-align:center;margin-top:1.5rem;padding-top:1rem;border-top:2px solid #E2E8F0;color:var(--text-muted);font-size:9pt;}
+  </style>
+</head>
+<body>
+
+<div id="auto-backup-toast"><i class="fas fa-check-circle"></i> ذخیره شد!</div>
+
+<div class="header-banner"><h1>Hotspot GB Cards<br>Management System</h1></div>
+
+<div class="nav-tabs">
+  <div class="tab-item active" data-tab="sale"><i class="fas fa-shopping-cart"></i><span>فروش</span></div>
+  <div class="tab-item" data-tab="cards"><i class="fas fa-memory"></i><span>انبار FBT</span></div>
+  <div class="tab-item" data-tab="report-seller"><i class="fas fa-users"></i><span>گزارش</span></div>
+  <div class="tab-item" data-tab="revenue"><i class="fas fa-chart-line"></i><span>سود/زیان</span></div>
+  <div class="tab-item" data-tab="cash"><i class="fas fa-money-bill-wave"></i><span>نقدی</span></div>
+  <div class="tab-item" data-tab="backup"><i class="fas fa-cloud-download-alt"></i><span>بک‌آپ</span></div>
+</div>
+
+<!-- تب: ثبت فروش -->
+<div id="tab-sale" class="card active">
+  <div class="card-title"><i class="fas fa-file-invoice"></i> ثبت فروش جدید</div>
+  <div class="form-group">
+    <label>انتخاب فروشنده:</label>
+    <select id="sale-seller-select"><option value="" disabled selected>-- انتخاب کنید --</option></select>
+  </div>
+  <div class="cart-container-wrapper" id="cart-container"></div>
+  <button class="btn btn-outline" onclick="addCartRow()" style="margin-bottom:0.8rem;"><i class="fas fa-plus-circle"></i> افزودن آیتم</button>
+  <div class="cart-summary">
+    <div><div class="label">مجموع GB</div><div class="value" id="cart-total-gb">0</div></div>
+    <div><div class="label">مبلغ کل ()</div><div class="value" id="cart-total-amount">0</div></div>
+  </div>
+  <div class="form-group"><input type="date" id="sale-date"></div>
+  <div class="form-group"><button class="btn btn-purple" onclick="submitMultiSale()"><i class="fas fa-check-double"></i> ثبت نهایی فروش</button></div>
+</div>
+
+<!-- تب: انبار FBT -->
+<div id="tab-cards" class="card">
+  <div class="card-title"><i class="fas fa-dolly"></i> Hotspot GB Card Management</div>
+  <div class="form-group"><label>تاریخ خرید:</label><input type="date" id="fbt-purchase-date"></div>
+  <div class="cart-container-wrapper" id="fbt-cart-container"></div>
+  <button class="btn btn-outline" onclick="addFbtCartRow()" style="margin-bottom:0.8rem;"><i class="fas fa-plus-circle"></i> افزودن نوع کارت</button>
+  <div class="cart-summary">
+    <div><div class="label">کل GB ورودی</div><div class="value" id="fbt-cart-total-gb">0</div></div>
+    <div><div class="label">هزینه کل (؋)</div><div class="value" id="fbt-cart-total-cost">0</div></div>
+  </div>
+  <div class="form-group"><button class="btn btn-purple" onclick="submitFbtPurchase()"><i class="fas fa-save"></i> ثبت خرید در انبار</button></div>
+  <div style="margin-top:1.5rem;">
+    <div class="card-title"><i class="fas fa-box-open"></i> موجودی فعلی انبار</div>
+    <table id="fbt-main-table">
+      <thead><tr><th>نوعیت</th><th>حجم</th><th>موجودی</th><th>قیمت فی‌GB (میانگین)</th></tr></thead>
+      <tbody id="fbt-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- تب: گزارش فروشنده -->
+<div id="tab-report-seller" class="card">
+  <div class="card-title"><i class="fas fa-chart-pie"></i> گزارش عملکرد</div>
+  <div class="form-group"><select id="report-seller-select"><option value="" disabled selected>-- انتخاب فروشنده --</option></select></div>
+  <div id="report-detail" style="display:none;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:1rem;">
+      <div style="background:#F8FAFC;padding:0.8rem;border-radius:12px;text-align:center;">
+        <div style="font-size:8pt;color:var(--text-muted);">فروش کل</div>
+        <div id="total-sales" style="font-weight:800;color:var(--primary-bright);">0 ؋</div>
+      </div>
+      <div style="background:#F8FAFC;padding:0.8rem;border-radius:12px;text-align:center;">
+        <div style="font-size:8pt;color:var(--text-muted);">باقی‌مانده</div>
+        <div id="remaining" style="font-weight:800;color:var(--danger);">0 ؋</div>
+      </div>
+    </div>
+    <button class="btn btn-purple" id="btn-download-single" style="margin-bottom:1rem;"><i class="fas fa-file-pdf"></i> دانلود PDF</button>
+    <h4 style="font-size:9pt;margin-bottom:0.5rem;">تراکنش‌های اخیر:</h4>
+    <div style="max-height:300px;overflow-y:auto;">
+      <table id="sales-table-history"><thead><tr><th>تاریخ</th><th>شرح</th><th>مبلغ</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- تب: عاید و مفاد -->
+<div id="tab-revenue" class="card">
+  <div class="card-title"><i class="fas fa-coins"></i> محاسبه سود و زیان</div>
+  <p style="font-size:8pt;color:var(--text-muted);margin-bottom:0.8rem;">محاسبه دقیق بر اساس میانگین قیمت خرید.</p>
+  <div class="profit-section">
+    <h4 style="font-size:9pt;margin-bottom:0.5rem;">🕐 ۲۴ ساعته</h4>
+    <table><thead><tr><th>حجم</th><th>تعداد</th><th>فروش</th><th>هزینه</th><th>سود</th></tr></thead><tbody id="list-24h"></tbody></table>
+  </div>
+  <div class="profit-section">
+    <h4 style="font-size:9pt;margin-bottom:0.5rem;">☀️ روزانه / 🌙 شبانه</h4>
+    <table><thead><tr><th>حجم</th><th>تعداد</th><th>فروش</th><th>هزینه</th><th>سود</th></tr></thead><tbody id="list-other"></tbody></table>
+  </div>
+</div>
+
+<!-- تب: نقدی -->
+<div id="tab-cash" class="card">
+  <div class="card-title"><i class="fas fa-wallet"></i> مدیریت وجه نقد</div>
+  <div style="background:#F8FAFC;padding:1rem;border-radius:16px;margin-bottom:1rem;">
+    <h4 style="font-size:9pt;margin-bottom:0.8rem;">پرداخت به FBT</h4>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
+      <input type="date" id="fbt-payment-date">
+      <input type="number" id="fbt-payment-amount" placeholder="مبلغ ()" step="0.1">
+    </div>
+    <button class="btn btn-purple" onclick="addFbtPayment()">ثبت پرداخت</button>
+  </div>
+  <div style="background:#F8FAFC;padding:1rem;border-radius:16px;margin-bottom:1rem;">
+    <h4 style="font-size:9pt;margin-bottom:0.8rem;">دریافت از فروشنده</h4>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
+      <select id="seller-payment-name"><option value="">انتخاب فروشنده</option></select>
+      <input type="date" id="seller-payment-date">
+    </div>
+    <input type="number" id="seller-payment-amount" placeholder="مبلغ ()" step="0.1" style="margin-bottom:0.5rem;">
+    <button class="btn btn-purple" onclick="addSellerPayment()">ثبت دریافت</button>
+  </div>
+  <h4 style="font-size:9pt;margin-bottom:0.5rem;">سوابق:</h4>
+  <table id="cash-table"><thead><tr><th>تاریخ</th><th>نوع</th><th>مبلغ</th></tr></thead><tbody></tbody></table>
+</div>
+
+<!-- تب: بک‌آپ -->
+<div id="tab-backup" class="card">
+  <div class="card-title"><i class="fas fa-shield-alt"></i> پشتیبانی داده‌ها</div>
+  <div style="background:#FFF3CD;border:1px solid #FFE69C;color:#856404;padding:1rem;border-radius:12px;margin-bottom:1rem;font-size:8.5pt;">
+    ⚠️ <strong>هشدار:</strong> داده‌ها فقط روی این دستگاه ذخیره می‌شوند. حتماً هفته‌ای یکبار بک‌آپ بگیرید.
+  </div>
+  <button class="btn btn-purple" id="btn-save-backup" style="margin-bottom:0.5rem;"><i class="fas fa-save"></i> بک‌آپ دستی فوری</button>
+  <button class="btn btn-outline" id="btn-download-json" style="margin-bottom:0.5rem;"><i class="fas fa-file-export"></i> دانلود فایل (.json)</button>
+  <div style="margin-top:1rem;border-top:1px solid #E2E8F0;padding-top:1rem;">
+    <label style="font-size:9pt;font-weight:bold;">بازیابی اطلاعات:</label>
+    <input type="file" id="file-upload-input" accept=".json" style="margin-top:0.5rem;">
+  </div>
+</div>
+
+<!-- محتوای مخفی برای PDF -->
+<div id="pdf-content" style="display:none;padding:20px;font-family:'Vazirmatn';direction:rtl;">
+  <h2 style="text-align:center;color:#312E81;">Hotspot GB Cards Report</h2>
+  <p id="pdf-seller-name" style="text-align:center;font-weight:bold;"></p>
+  <table style="width:100%;border-collapse:collapse;margin-top:20px;">
+    <tr><td style="border:1px solid #ddd;padding:8px;">فروش کل:</td><td id="pdf-total-sales" style="border:1px solid #ddd;padding:8px;"></td></tr>
+    <tr><td style="border:1px solid #ddd;padding:8px;">باقی‌مانده:</td><td id="pdf-remaining" style="border:1px solid #ddd;padding:8px;"></td></tr>
+  </table>
+  <h3 style="margin-top:20px;">جزئیات:</h3>
+  <table id="pdf-sales-table" style="width:100%;border-collapse:collapse;font-size:10pt;">
+    <thead><tr style="background:#f1f1f1;"><th style="border:1px solid #ddd;padding:5px;">تاریخ</th><th style="border:1px solid #ddd;padding:5px;">شرح</th><th style="border:1px solid #ddd;padding:5px;">مبلغ</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="footer-text">
+  <div style="font-weight:800;color:var(--text-main);">مسئول: صفت الله قربانی</div>
+  <div style="font-size:8pt;">Hotspot GB Cards Management System v3.1 Final</div>
+</div>
+
+<script>
+// --- داده‌های پایه ---
+const sellersList = [
+  "Barakatullah - ahmadi", "Qari - Shabir", "Shabir - Amiri", "Alfarooq - School",
+  "JanAgha - Jan", "Aminullah - hanifi", "Zabiullah - haidari", "Ezatullah - Rasikh",
+  "Mehrullah - karimi", "Hasan - Ayoubi", "NoorAgh - Khan", "EmadKhan-Rahmani", "Abdukhaliq-akbari"
+];
+
+let fbtCards = []; // { category, gb, qty, avgCost }
+let profitData = { '24h': [], 'other': [] };
+let sellerData = {};
+let cashReceipts = [];
+
+// مقداردهی اولیه
+sellersList.forEach(name => {
+  sellerData[name] = { totalSales: 0, paid: 0, remaining: 0, sales: [] };
+  const opt = document.createElement('option');
+  opt.value = name; opt.textContent = name;
+  document.getElementById('sale-seller-select').appendChild(opt.cloneNode(true));
+  document.getElementById('report-seller-select').appendChild(opt.cloneNode(true));
+  const payOpt = document.createElement('option');
+  payOpt.value = name; payOpt.textContent = name;
+  document.getElementById('seller-payment-name').appendChild(payOpt);
+});
+
+// --- توابع کمکی ---
+function getToday() { return new Date().toISOString().split('T')[0]; }
+function formatMoney(amount) { return parseFloat(amount).toLocaleString() + ' ؋'; }
+function safeParseFloat(val) { return parseFloat(val) || 0; }
+function safeParseInt(val) { return parseInt(val) || 0; }
+
+// --- مدیریت سبد خرید فروش ---
+function addCartRow() {
+  const container = document.getElementById('cart-container');
+  const id = Date.now();
+  const div = document.createElement('div');
+  div.className = 'cart-row';
+  div.id = `sale-${id}`;
+  div.innerHTML = `
+    <select class="c-type">${getCardOptions()}</select>
+    <input type="number" class="c-qty" value="1" min="1" placeholder="تعداد">
+    <input type="number" class="c-price" placeholder="قیمت فروش" step="0.1" oninput="updateSaleSummary()">
+    <button class="btn-remove-cart" onclick="removeRow('sale-${id}')"><i class="fas fa-times"></i></button>
+  `;
+  container.appendChild(div);
+  updateSaleSummary();
+}
+
+function getCardOptions() {
+  return `
+    <optgroup label="24 ساعته">
+      ${[1,2,3,5,7,10,15,20,35,50,100].map(g => `<option value="24h-${g}">${g}GB</option>`).join('')}
+    </optgroup>
+    <optgroup label="روزانه">
+      <option value="day-10">10GB</option>
+    </optgroup>
+    <optgroup label="شبانه">
+      ${[10,20,35,50,100].map(g => `<option value="night-${g}">${g}GB</option>`).join('')}
+    </optgroup>
+  `;
+}
+
+function removeRow(id) {
+  const el = document.getElementById(id);
+  if(el) el.remove();
+  updateSaleSummary();
+}
+
+function updateSaleSummary() {
+  let totalGb = 0, totalAmt = 0;
+  document.querySelectorAll('#cart-container .cart-row').forEach(row => {
+    const val = row.querySelector('.c-type').value;
+    const gb = safeParseInt(val.split('-')[1]);
+    const qty = safeParseInt(row.querySelector('.c-qty').value);
+    const price = safeParseFloat(row.querySelector('.c-price').value);
+    totalGb += gb * qty;
+    totalAmt += price * qty;
+  });
+  document.getElementById('cart-total-gb').textContent = totalGb.toLocaleString();
+  document.getElementById('cart-total-amount').textContent = totalAmt.toLocaleString();
+}
+
+// --- مدیریت سبد خرید FBT ---
+function addFbtCartRow() {
+  const container = document.getElementById('fbt-cart-container');
+  const id = 'fbt-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'cart-row';
+  div.id = id;
+  div.innerHTML = `
+    <select class="f-cat">
+      <option value="24h">24 ساعته</option>
+      <option value="day">روزانه</option>
+      <option value="night">شبانه</option>
+    </select>
+    <select class="f-gb">
+      ${[1,2,3,5,7,10,15,20,35,50,100].map(g => `<option value="${g}">${g}GB</option>`).join('')}
+    </select>
+    <input type="number" class="f-qty" value="1" min="1" placeholder="تعداد">
+    <input type="number" class="f-cost" placeholder="قیمت فی GB" step="0.1" oninput="updateFbtSummary()">
+    <button class="btn-remove-cart" onclick="removeRow('${id}')"><i class="fas fa-times"></i></button>
+  `;
+  container.appendChild(div);
+  updateFbtSummary();
+}
+
+function updateFbtSummary() {
+  let totalGb = 0, totalCost = 0;
+  document.querySelectorAll('#fbt-cart-container .cart-row').forEach(row => {
+    const gb = safeParseInt(row.querySelector('.f-gb').value);
+    const qty = safeParseInt(row.querySelector('.f-qty').value);
+    const costPerGb = safeParseFloat(row.querySelector('.f-cost').value);
+    totalGb += gb * qty;
+    totalCost += (gb * qty * costPerGb);
+  });
+  document.getElementById('fbt-cart-total-gb').textContent = totalGb.toLocaleString();
+  document.getElementById('fbt-cart-total-cost').textContent = Math.round(totalCost).toLocaleString();
+}
+
+// --- ثبت فروش (منطق دقیق و ایمن) ---
+function submitMultiSale() {
+  const seller = document.getElementById('sale-seller-select').value;
+  const date = document.getElementById('sale-date').value || getToday();
+  if(!seller) return alert('لطفاً فروشنده را انتخاب کنید.');
+  
+  const rows = document.querySelectorAll('#cart-container .cart-row');
+  if(rows.length === 0) return alert('سبد خرید خالی است.');
+
+  let saleTotal = 0;
+  let saleItems = [];
+  let hasError = false;
+
+  // مرحله 1: اعتبارسنجی موجودی
+  for(let row of rows) {
+    const type = row.querySelector('.c-type').value;
+    const [cat, gbStr] = type.split('-');
+    const gb = safeParseInt(gbStr);
+    const qty = safeParseInt(row.querySelector('.c-qty').value);
+    const price = safeParseFloat(row.querySelector('.c-price').value);
+
+    if(qty <= 0 || price <= 0) { hasError = true; break; }
+
+    const stock = fbtCards.find(c => c.category === cat && c.gb === gb);
+    if(!stock || stock.qty < qty) {
+      alert(`موجودی کافی نیست!\nکارت ${gb}GB (${cat}) فقط ${stock ? stock.qty : 0} عدد دارید.`);
+      hasError = true; break;
+    }
+  }
+  if(hasError) return;
+
+  // مرحله 2: انجام عملیات
+  for(let row of rows) {
+    const type = row.querySelector('.c-type').value;
+    const [cat, gbStr] = type.split('-');
+    const gb = safeParseInt(gbStr);
+    const qty = safeParseInt(row.querySelector('.c-qty').value);
+    const price = safeParseFloat(row.querySelector('.c-price').value);
+
+    const stock = fbtCards.find(c => c.category === cat && c.gb === gb);
+    stock.qty -= qty; // کسر از انبار
+    
+    const itemTotal = price * qty;
+    saleTotal += itemTotal;
+    
+    // محاسبه سود دقیق بر اساس میانگین قیمت خرید لحظه‌ای
+    const costTotal = qty * gb * stock.avgCost; 
+    const profit = itemTotal - costTotal;
+
+    saleItems.push({ date, type: `${cat}-${gb}GB`, qty, amount: itemTotal, profit });
+    
+    const profitCat = cat === '24h' ? '24h' : 'other';
+    profitData[profitCat].push({ gb, qty, saleTotal: itemTotal, costTotal, profit, date });
+  }
+
+  // بروزرسانی فروشنده
+  sellerData[seller].totalSales += saleTotal;
+  sellerData[seller].remaining += saleTotal;
+  sellerData[seller].sales.unshift(...saleItems);
+
+  saveData();
+  renderAll();
+  
+  // ریست فرم
+  document.getElementById('cart-container').innerHTML = '';
+  addCartRow();
+  document.getElementById('sale-seller-select').selectedIndex = 0;
+  alert(`فروش ثبت شد.\nمبلغ کل: ${formatMoney(saleTotal)}`);
+}
+
+// --- ثبت خرید FBT (منطق میانگین وزن‌دار ایمن) ---
+function submitFbtPurchase() {
+  const date = document.getElementById('fbt-purchase-date').value || getToday();
+  const rows = document.querySelectorAll('#fbt-cart-container .cart-row');
+  if(rows.length === 0) return alert('سبد خرید خالی است.');
+
+  rows.forEach(row => {
+    const cat = row.querySelector('.f-cat').value;
+    const gb = safeParseInt(row.querySelector('.f-gb').value);
+    const qty = safeParseInt(row.querySelector('.f-qty').value);
+    const costPerGb = safeParseFloat(row.querySelector('.f-cost').value);
+
+    if(qty > 0 && costPerGb > 0) {
+      const existing = fbtCards.find(c => c.category === cat && c.gb === gb);
+      const newTotalCost = qty * gb * costPerGb;
+      
+      if(existing) {
+        // فرمول میانگین وزن‌دار با جلوگیری از تقسیم بر صفر
+        const oldTotalGb = existing.qty * existing.gb;
+        const newTotalGb = qty * gb;
+        
+        if ((oldTotalGb + newTotalGb) > 0) {
+            const oldTotalCost = oldTotalGb * existing.avgCost;
+            existing.avgCost = (oldTotalCost + newTotalCost) / (oldTotalGb + newTotalGb);
+            existing.qty += qty;
+            existing.date = date;
+        } else {
+            // حالت غیرممکن اما برای ایمنی
+            existing.avgCost = costPerGb;
+            existing.qty = qty;
+        }
+      } else {
+        fbtCards.push({ category: cat, gb, qty, avgCost: costPerGb, date });
+      }
+    }
+  });
+
+  saveData();
+  renderAll();
+  document.getElementById('fbt-cart-container').innerHTML = '';
+  addFbtCartRow();
+  alert('خرید با موفقیت به انبار اضافه شد.');
+}
+
+// --- رندر جداول ---
+function renderAll() {
+  // جدول انبار
+  const tbody = document.getElementById('fbt-tbody');
+  tbody.innerHTML = '';
+  fbtCards.sort((a,b) => a.category.localeCompare(b.category)).forEach(c => {
+    const tr = document.createElement('tr');
+    const label = c.category === '24h' ? ' 24h' : (c.category === 'day' ? '☀️ Day' : '🌙 Night');
+    tr.innerHTML = `<td>${label}</td><td>${c.gb}GB</td><td style="color:${c.qty<5?'red':'green'};font-weight:bold">${c.qty}</td><td>${Math.round(c.avgCost)} ؋</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // جدول سود (گروه‌بندی شده)
+  ['24h', 'other'].forEach(cat => {
+    const tbody = document.getElementById(`list-${cat}`);
+    tbody.innerHTML = '';
+    const grouped = {};
+    profitData[cat].forEach(item => {
+      if(!grouped[item.gb]) grouped[item.gb] = {qty:0, sale:0, cost:0, profit:0};
+      grouped[item.gb].qty += item.qty;
+      grouped[item.gb].sale += item.saleTotal;
+      grouped[item.gb].cost += item.costTotal;
+      grouped[item.gb].profit += item.profit;
+    });
+    
+    Object.keys(grouped).forEach(gb => {
+      const d = grouped[gb];
+      const cls = d.profit >= 0 ? 'val-profit' : 'val-loss';
+      const txt = d.profit >= 0 ? `+${d.profit.toLocaleString()}` : d.profit.toLocaleString();
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${gb}GB</td><td>${d.qty}</td><td>${d.sale.toLocaleString()}</td><td>${d.cost.toLocaleString()}</td><td class="${cls}">${txt}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+
+  // جدول نقدی
+  const cashBody = document.querySelector('#cash-table tbody');
+  cashBody.innerHTML = '';
+  cashReceipts.slice(0, 20).forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.date}</td><td>${r.type === 'fbt' ? 'پرداخت FBT' : 'دریافت فروشنده'}</td><td>${r.amount.toLocaleString()}</td>`;
+    cashBody.appendChild(tr);
+  });
+}
+
+function selectSellerReport(name) {
+  if(!name) { document.getElementById('report-detail').style.display='none'; return; }
+  const d = sellerData[name];
+  document.getElementById('report-detail').style.display = 'block';
+  document.getElementById('total-sales').textContent = formatMoney(d.totalSales);
+  document.getElementById('remaining').textContent = formatMoney(d.remaining);
+  
+  const tbody = document.querySelector('#sales-table-history tbody');
+  tbody.innerHTML = '';
+  d.sales.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${s.date}</td><td>${s.type} x${s.qty}</td><td>${s.amount.toLocaleString()}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('report-seller-select').addEventListener('change', e => selectSellerReport(e.target.value));
+
+// --- توابع مالی ---
+function addFbtPayment() {
+  const amt = safeParseFloat(document.getElementById('fbt-payment-amount').value);
+  const date = document.getElementById('fbt-payment-date').value;
+  if(amt > 0 && date) {
+    cashReceipts.unshift({date, type:'fbt', amount:amt});
+    saveData(); renderAll();
+    document.getElementById('fbt-payment-amount').value = '';
+    alert('پرداخت ثبت شد.');
+  } else {
+    alert('مبلغ یا تاریخ نامعتبر است.');
+  }
+}
+function addSellerPayment() {
+  const name = document.getElementById('seller-payment-name').value;
+  const amt = safeParseFloat(document.getElementById('seller-payment-amount').value);
+  const date = document.getElementById('seller-payment-date').value;
+  if(name && amt > 0 && date) {
+    cashReceipts.unshift({date, type:'seller', amount:amt});
+    sellerData[name].paid += amt;
+    sellerData[name].remaining -= amt;
+    saveData(); renderAll();
+    selectSellerReport(name);
+    document.getElementById('seller-payment-amount').value = '';
+    alert('دریافت ثبت شد.');
+  } else {
+    alert('اطلاعات ناقص است.');
+  }
+}
+
+// --- ذخیره‌سازی و بک‌آپ ---
+function saveData() {
+  const data = { fbtCards, profitData, sellerData, cashReceipts, ts: Date.now() };
+  localStorage.setItem('ksq_data_v3', JSON.stringify(data));
+}
+
+function loadData() {
+  const raw = localStorage.getItem('ksq_data_v3');
+  if(raw) {
+    try {
+      const data = JSON.parse(raw);
+      fbtCards = data.fbtCards || [];
+      profitData = data.profitData || {'24h':[], 'other':[]};
+      sellerData = data.sellerData || sellerData;
+      cashReceipts = data.cashReceipts || [];
+    } catch(e) { console.error("خطا در بارگذاری داده‌ها", e); }
+  }
+  renderAll();
+}
+
+function backupJSON() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(localStorage.getItem('ksq_data_v3'));
+  const a = document.createElement('a');
+  a.href = dataStr;
+  a.download = "KSQ_Backup_" + getToday() + ".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+document.getElementById('file-upload-input').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try {
+      const json = JSON.parse(ev.target.result);
+      localStorage.setItem('ksq_data_v3', JSON.stringify(json));
+      location.reload();
+    } catch(err) { alert('فایل نامعتبر است'); }
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('btn-save-backup').onclick = () => { saveData(); const t=document.getElementById('auto-backup-toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 3000); };
+document.getElementById('btn-download-json').onclick = backupJSON;
+
+document.getElementById('btn-download-single').onclick = () => {
+  const name = document.getElementById('report-seller-select').value;
+  if(!name) return alert('فروشنده را انتخاب کنید');
+  
+  document.getElementById('pdf-seller-name').innerText = name;
+  document.getElementById('pdf-total-sales').innerText = document.getElementById('total-sales').innerText;
+  document.getElementById('pdf-remaining').innerText = document.getElementById('remaining').innerText;
+  
+  const tbl = document.getElementById('pdf-sales-table').querySelector('tbody');
+  tbl.innerHTML = '';
+  document.querySelector('#sales-table-history tbody').querySelectorAll('tr').forEach(tr => {
+    tbl.innerHTML += tr.outerHTML;
+  });
+  
+  const element = document.getElementById('pdf-content');
+  element.style.display = 'block';
+  
+  html2canvas(element, { scale: 2 }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
+    const imgProps = pdf.getImageProperties(imgData);
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+    pdf.save(`Report_${name}.pdf`);
+    element.style.display = 'none';
+  });
+};
+
+// --- راه‌اندازی ---
+window.onload = () => {
+  document.getElementById('sale-date').value = getToday();
+  document.getElementById('fbt-purchase-date').value = getToday();
+  document.getElementById('fbt-payment-date').value = getToday();
+  document.getElementById('seller-payment-date').value = getToday();
+  
+  loadData();
+  addCartRow();
+  addFbtCartRow();
+  
+  document.querySelectorAll('.tab-item').forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll('.tab-item').forEach(i=>i.classList.remove('active'));
+      document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+    }
+  });
+};
+</script>
+</body>
+</html>
